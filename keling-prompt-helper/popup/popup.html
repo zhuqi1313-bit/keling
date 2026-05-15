@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<title>可灵助手</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{width:100%;min-height:100vh;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:13px;background:#fff;color:#1a1a1a;}
+
+/* ── Header ── */
+.header{padding:12px 16px 10px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:10;}
+.header-icon{width:30px;height:30px;background:rgba(255,255,255,0.2);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.header-text{flex:1;min-width:0;}
+.header-text h1{font-size:14px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.header-text p{font-size:10px;color:rgba(255,255,255,0.75);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.lang-switcher{position:relative;flex-shrink:0;}
+.lang-btn{background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.32);color:#fff;border-radius:6px;padding:4px 8px;font-size:11px;cursor:pointer;white-space:nowrap;font-family:inherit;line-height:1.4;}
+.lang-btn:hover{background:rgba(255,255,255,0.28);}
+.lang-dropdown{display:none;position:absolute;right:0;top:calc(100% + 5px);background:#fff;border:1px solid #e0e0e0;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.14);z-index:200;min-width:130px;overflow:hidden;}
+.lang-dropdown.open{display:block;}
+.lang-option{display:block;width:100%;padding:7px 13px;font-size:12px;color:#333;background:none;border:none;cursor:pointer;text-align:left;white-space:nowrap;font-family:inherit;}
+.lang-option:hover{background:#f5f5f5;}
+.lang-option.active{color:var(--accent);font-weight:600;}
+
+/* ── Scene Selector ── */
+.scene-section{padding:8px 16px;border-bottom:1px solid #f0f0f0;background:#fafafa;display:flex;align-items:center;gap:8px;}
+.scene-label{font-size:11px;color:#666;white-space:nowrap;flex-shrink:0;}
+.scene-select{flex:1;border:1px solid #e0e0e0;border-radius:6px;padding:5px 8px;font-size:12px;color:#333;font-family:inherit;background:#fff;cursor:pointer;}
+.scene-select:focus{outline:none;border-color:var(--accent);}
+
+/* ── API Config ── */
+.api-section{padding:10px 16px;border-bottom:1px solid #f0f0f0;background:#fafafa;}
+.api-toggle{display:flex;align-items:center;justify-content:space-between;cursor:pointer;margin-bottom:0;}
+.api-toggle-title{font-size:11px;font-weight:600;color:#555;letter-spacing:.03em;}
+.api-toggle-arrow{font-size:11px;color:#999;transition:transform .2s;}
+.api-toggle-arrow.open{transform:rotate(180deg);}
+.api-body{display:none;margin-top:8px;}
+.api-body.open{display:block;}
+.api-row{display:flex;gap:8px;align-items:center;margin-bottom:7px;}
+.api-label{font-size:11px;color:#666;white-space:nowrap;width:62px;flex-shrink:0;}
+.api-input{flex:1;border:1px solid #e0e0e0;border-radius:6px;padding:5px 8px;font-size:12px;color:#333;background:#fff;font-family:inherit;}
+.api-input:focus{outline:none;border-color:var(--accent);}
+.api-select{flex:1;border:1px solid #e0e0e0;border-radius:6px;padding:5px 8px;font-size:12px;color:#333;background:#fff;font-family:inherit;cursor:pointer;}
+.api-select:focus{outline:none;border-color:var(--accent);}
+.api-save{padding:5px 10px;border-radius:6px;border:none;background:var(--accent);color:#fff;font-size:11px;cursor:pointer;white-space:nowrap;font-family:inherit;}
+.api-save:hover{filter:brightness(.9);}
+.api-status{font-size:11px;margin-top:2px;}
+.api-status.ok{color:var(--accent);}
+.api-status.err{color:#c0392b;}
+.api-hint{font-size:10px;color:#aaa;margin-top:4px;line-height:1.5;}
+
+/* ── Main ── */
+.main{padding:12px 16px;}
+.upload-zone{border:1.5px dashed #d0d0d0;border-radius:10px;padding:14px;text-align:center;cursor:pointer;position:relative;transition:all .15s;margin-bottom:12px;}
+.upload-zone:hover{border-color:var(--accent);background:#f8fffe;}
+.upload-zone.has-image{border-color:var(--accent);border-style:solid;padding:0;overflow:hidden;}
+.upload-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.upload-zone img{width:100%;max-height:180px;object-fit:cover;display:block;border-radius:8px;}
+.upload-placeholder .icon{font-size:28px;margin-bottom:6px;}
+.upload-placeholder p{font-size:13px;color:#555;font-weight:500;}
+.upload-placeholder span{font-size:11px;color:#999;}
+.change-badge{position:absolute;bottom:6px;right:6px;background:rgba(0,0,0,0.5);color:#fff;font-size:11px;padding:2px 8px;border-radius:999px;pointer-events:none;}
+.params-section{margin-bottom:12px;}
+.params-title{font-size:11px;color:#666;font-weight:500;margin-bottom:8px;text-transform:uppercase;letter-spacing:.04em;}
+.param-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.param-label{font-size:12px;color:#444;width:80px;flex-shrink:0;}
+select,input[type=text]{flex:1;border:1px solid #e0e0e0;border-radius:6px;padding:6px 8px;font-size:12px;color:#333;font-family:inherit;background:#fff;}
+select:focus,input[type=text]:focus{outline:none;border-color:var(--accent);}
+textarea{width:100%;border:1px solid #e0e0e0;border-radius:6px;padding:7px 9px;font-size:12px;color:#333;font-family:inherit;resize:vertical;min-height:52px;line-height:1.5;}
+textarea:focus{outline:none;border-color:var(--accent);}
+.btn{width:100%;padding:10px;border-radius:8px;border:none;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;transition:all .15s;margin-bottom:8px;}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
+.btn-primary{background:var(--accent);color:#fff;}
+.btn-primary:not(:disabled):hover{filter:brightness(.9);}
+.status-bar{display:none;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;margin-bottom:10px;font-size:12px;}
+.status-bar.show{display:flex;background:#f0faf6;color:var(--accent);}
+.spinner{width:14px;height:14px;border:2px solid rgba(0,0,0,.12);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.error-bar{display:none;padding:8px 12px;background:#fff0f0;border-radius:8px;font-size:12px;color:#c0392b;margin-bottom:8px;}
+.error-bar.show{display:block;}
+.result-wrap{display:none;margin-bottom:16px;}
+.result-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.result-header span{font-size:12px;font-weight:500;color:#333;}
+.result-actions{display:flex;gap:6px;}
+.action-btn{padding:4px 10px;border-radius:999px;border:1px solid var(--accent);background:#fff;color:var(--accent);font-size:11px;cursor:pointer;font-family:inherit;}
+.action-btn:hover{background:#f5f5ff;}
+.action-btn.filled{background:var(--accent);color:#fff;}
+.action-btn.filled:hover{filter:brightness(.9);}
+.result-box{background:#f8f8f8;border:1px solid #e8e8e8;border-radius:8px;padding:10px;font-size:11px;color:#444;line-height:1.7;white-space:pre-wrap;max-height:260px;overflow-y:auto;font-family:"SF Mono",Menlo,monospace;}
+.footer{padding:10px 16px;border-top:1px solid #f0f0f0;display:flex;align-items:center;justify-content:space-between;background:#fafafa;}
+.footer a{font-size:11px;color:var(--accent);text-decoration:none;}
+.footer a:hover{text-decoration:underline;}
+.footer-badge{font-size:10px;color:#bbb;background:#f0f0f0;padding:2px 7px;border-radius:999px;}
+.restore-tip{font-size:11px;color:var(--accent);background:#f0faf6;border-radius:6px;padding:5px 10px;margin-bottom:10px;display:none;}
+.restore-tip.show{display:block;}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header" id="pluginHeader">
+  <div class="header-icon" id="pluginIcon">🎬</div>
+  <div class="header-text">
+    <h1 id="pluginTitle">可灵助手</h1>
+    <p id="pluginSubtitle">带货种草助手</p>
+  </div>
+  <div class="lang-switcher">
+    <button class="lang-btn" id="langBtn">🇨🇳 中文</button>
+    <div class="lang-dropdown" id="langDropdown"></div>
+  </div>
+</div>
+
+<!-- Scene Selector -->
+<div class="scene-section">
+  <span class="scene-label" id="sceneLabelEl">场景</span>
+  <select class="scene-select" id="sceneSelect">
+    <option value="ecommerce">🎬 带货种草 — 服装·鞋包·穿搭</option>
+    <option value="beauty">💄 美妆生活 — 护肤·美妆·好物</option>
+    <option value="sports">🏃 运动户外 — 运动装备·户外测评</option>
+    <option value="creative">✨ 高端创意 — 电影级广告·ASMR开箱</option>
+  </select>
+</div>
+
+<!-- API Config (collapsible) -->
+<div class="api-section">
+  <div class="api-toggle" id="apiToggle">
+    <span class="api-toggle-title" id="apiToggleTitle">⚙ API 配置</span>
+    <span class="api-toggle-arrow" id="apiToggleArrow">▾</span>
+  </div>
+  <div class="api-body" id="apiBody">
+    <div class="api-row" style="margin-top:8px;">
+      <span class="api-label" id="providerLabelEl">模型厂商</span>
+      <select class="api-select" id="providerSelect">
+        <option value="volces">🌋 火山引擎 (豆包)</option>
+        <option value="qwen">🟠 阿里千问 (Qwen-VL)</option>
+        <option value="deepseek">🐬 DeepSeek</option>
+        <option value="minimax">🟣 MiniMax</option>
+        <option value="custom">🔧 自定义 / Custom</option>
+      </select>
+    </div>
+    <div class="api-row">
+      <span class="api-label" id="apiKeyLabelEl">API Key</span>
+      <input type="password" class="api-input" id="apiKeyInput" placeholder="sk-..."/>
+      <button class="api-save" id="apiSaveBtn">保存</button>
+    </div>
+    <div class="api-row" id="modelIdRow">
+      <span class="api-label" id="modelIdLabelEl">模型 ID</span>
+      <input type="text" class="api-input" id="modelIdInput" placeholder=""/>
+    </div>
+    <div class="api-row" id="customUrlRow" style="display:none;">
+      <span class="api-label">Base URL</span>
+      <input type="text" class="api-input" id="customUrlInput" placeholder="https://api.example.com/v1"/>
+    </div>
+    <div class="api-status" id="apiStatus"></div>
+    <div class="api-hint" id="apiHint"></div>
+  </div>
+</div>
+
+<!-- Main -->
+<div class="main">
+  <div class="restore-tip" id="restoreTip">↩ 已恢复上次的图片和参数</div>
+  <div class="upload-zone" id="uploadZone">
+    <input type="file" accept="image/*" id="imageInput"/>
+    <div class="upload-placeholder" id="uploadPlaceholder">
+      <div class="icon">🖼️</div>
+      <p id="uploadTextEl">点击上传产品图片</p>
+      <span>JPG / PNG / WEBP</span>
+    </div>
+  </div>
+  <div class="params-section" id="paramsSection"></div>
+  <div class="status-bar" id="statusBar"><div class="spinner"></div><span id="statusText"></span></div>
+  <div class="error-bar" id="errorBar"></div>
+  <button class="btn btn-primary" id="generateBtn" disabled>✨ 生成视频提示词</button>
+  <div class="result-wrap" id="resultWrap">
+    <div class="result-header">
+      <span id="resultLabelEl">生成的提示词</span>
+      <div class="result-actions">
+        <button class="action-btn" id="copyBtn">复制</button>
+        <button class="action-btn filled" id="injectBtn">填入可灵 ↗</button>
+      </div>
+    </div>
+    <div class="result-box" id="resultBox"></div>
+  </div>
+</div>
+
+<div class="footer">
+  <a href="https://www.klingai.com/app/video/new" target="_blank" id="footerLinkEl">打开可灵平台 ↗</a>
+  <span class="footer-badge">开源版 v2.0</span>
+</div>
+
+<script src="popup.js"></script>
+</body>
+</html>
