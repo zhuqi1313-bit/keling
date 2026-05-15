@@ -1,0 +1,52 @@
+{
+  "manifest_version": 3,
+  "name": "可灵助手（开源版）",
+  "description": "AI视频提示词生成器 — 带货种草/美妆生活/运动户外/高端创意，支持火山引擎/千问/DeepSeek/MiniMax等多家大模型",
+  "version": "2.0.0",
+  "permissions": [
+    "activeTab",
+    "storage",
+    "scripting",
+    "sidePanel"
+  ],
+  "host_permissions": [
+    "https://klingai.com/*",
+    "https://www.klingai.com/*",
+    "https://kling.kuaishou.com/*",
+    "https://ark.cn-beijing.volces.com/*",
+    "https://dashscope.aliyuncs.com/*",
+    "https://api.deepseek.com/*",
+    "https://api.minimax.chat/*",
+    "<all_urls>"
+  ],
+  "action": {
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    },
+    "default_title": "可灵助手"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://klingai.com/*",
+        "https://www.klingai.com/*",
+        "https://kling.kuaishou.com/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_end"
+    }
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "side_panel": {
+    "default_path": "popup/popup.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
+}
